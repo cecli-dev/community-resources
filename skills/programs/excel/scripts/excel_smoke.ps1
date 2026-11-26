@@ -12,8 +12,20 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+$adapterRoot = Join-Path $PSScriptRoot 'powershell'
+if (-not (Test-Path -LiteralPath $adapterRoot)) {
+    throw "Excel adapter directory not found: $adapterRoot"
+}
+$env:APP_HARNESS_ADAPTERS = $adapterRoot
+
 if ([string]::IsNullOrWhiteSpace($DispatcherPath)) {
-    $DispatcherPath = Join-Path $PSScriptRoot 'powershell\AppHarness.ps1'
+    if (-not [string]::IsNullOrWhiteSpace($env:APP_HARNESS_PS1)) {
+        $DispatcherPath = $env:APP_HARNESS_PS1
+    }
+}
+
+if ([string]::IsNullOrWhiteSpace($DispatcherPath)) {
+    throw 'Set APP_HARNESS_PS1 or pass -DispatcherPath with the path to AppHarness.ps1.'
 }
 
 function Invoke-AppHarness {

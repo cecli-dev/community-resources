@@ -5,6 +5,7 @@
   "files/xlsx",
   "helpers/skill-creator",
   "programs/app-harness",
+  "programs/excel",
   "programs/tldraw-offline",
   "web/browser-harness",
   "you/you-discover",

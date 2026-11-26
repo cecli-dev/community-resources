@@ -25,12 +25,28 @@ the script closes it by the temp path, not by the original workbook name.
 - Windows PowerShell 5.1 or newer.
 - WSL interop enabled when running from WSL.
 - A workbook with a sheet named `Dashboard`. The `A1:B5` range may be empty.
-- The App Harness dispatcher at `scripts/powershell/AppHarness.ps1` and the
-  Excel adapter available to it.
+- The App Harness dispatcher (`AppHarness.ps1`) from the separate `app-harness`
+  skill. Set `APP_HARNESS_PS1` to its Windows path, or pass `-DispatcherPath`.
+  The script does not assume where App Harness is installed.
+- The Excel adapter is included in this skill at `./scripts/powershell`; the
+  script sets `APP_HARNESS_ADAPTERS` to that directory automatically.
 
 Use a disposable copy of the workbook. The test writes a scratch cell in the open
 workbook before saving the copy. Even though the original is closed without saving,
 Excel dialogs, macros, or an adapter bug can still surprise you.
+
+## Run on native Windows
+
+The script is a Windows PowerShell script and needs a Windows path to the
+workbook:
+
+```powershell
+$ExcelSkillDir = if ($env:EXCEL_SKILL_DIR) { $env:EXCEL_SKILL_DIR } else { (Get-Location).Path }
+
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File "$ExcelSkillDir\scripts\excel_smoke.ps1" `
+  -WorkbookPath 'C:\work\book.xlsx'
+```
 
 ## Run from WSL
 
@@ -38,20 +54,20 @@ The script is a Windows PowerShell script, so paths passed to it must be Windows
 paths. Convert the workbook and script paths with `wslpath -w`:
 
 ```bash
-cd "$SKILL_DIR"
+cd "$EXCEL_SKILL_DIR"
 
 WB_WIN="$(wslpath -w '/mnt/c/work/book.xlsx')"
-SCRIPT_WIN="$(wslpath -w scripts/excel_smoke.ps1)"
+SCRIPT_WIN="$(wslpath -w ./scripts/excel_smoke.ps1)"
 
 powershell.exe -NoProfile -ExecutionPolicy Bypass \
   -File "$SCRIPT_WIN" \
   -WorkbookPath "$WB_WIN"
 ```
 
-`$SKILL_DIR` is this skill's directory. If the skill directory is on the WSL filesystem, `wslpath -w` returns a
-`\\wsl.localhost\...` UNC path. If your execution policy or security software
-blocks scripts from UNC paths, copy the skill directory to a Windows drive and run it
-there.
+`$EXCEL_SKILL_DIR` is this skill's directory. If the skill directory is on the
+WSL filesystem, `wslpath -w` returns a `\\wsl.localhost\...` UNC path. If your
+execution policy or security software blocks scripts from UNC paths, copy the
+skill directory to a Windows drive and run it there.
 
 ## Expected output
 
@@ -79,11 +95,11 @@ failed after the result was decided, usually because Excel still had a dialog op
 ```powershell
 -DashboardSheet 'Dashboard'
 -ScratchCell 'Z1'
--DispatcherPath 'C:\path\to\app-harness\scripts\powershell\AppHarness.ps1'
+-DispatcherPath 'C:\path\to\AppHarness.ps1'
 ```
 
-Use `-DispatcherPath` if `scripts/excel_smoke.ps1` is not sitting next to the
-`powershell/` directory, or if the `.ps1` entry point lives elsewhere.
+Use `-DispatcherPath` when `APP_HARNESS_PS1` is unset. Substitute the location of
+`AppHarness.ps1`; this skill does not assume where App Harness is installed.
 
 ## What each call proves
 
@@ -100,7 +116,7 @@ Use `-DispatcherPath` if `scripts/excel_smoke.ps1` is not sitting next to the
 
 That last step is the important one. An action returning success is not evidence
 that the bytes reached the file. Reading the copy back is L2 verification in the
-terms used in [../docs/architecture.md](../docs/architecture.md).
+terms used in the separate `app-harness` skill's architecture reference.
 
 ## Troubleshooting
 
@@ -125,5 +141,5 @@ The script only uses protocol actions: `excel_open`, `excel_info`, `excel_read`,
 does not read Excel through the UIA tree. The dispatcher owns that choice.
 
 The save-as payload uses `{"workbook": "...", "path": "..."}`. Save-as behavior is
-a draft detail; see [../docs/protocol.md](../docs/protocol.md) and confirm it against
-the adapter in the skill's `scripts/powershell/` directory.
+a draft detail; see [com-reference.md](./com-reference.md) and confirm it against
+the Excel adapter implemented by the separate `app-harness` skill.
