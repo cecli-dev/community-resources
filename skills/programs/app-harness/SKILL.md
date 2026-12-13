@@ -27,13 +27,14 @@ If a cheaper route exists, take it.
 
 ## Open the app and find its window
 
-Start the app the way you normally would (a shell command, a launcher), then
-locate what it opened.
+Start the app through `app-harness launch` (or a shell command), then locate or
+close what it opened.
 
 ```bash
-notepad.exe &                            # or whatever launches the app
+app-harness launch notepad.exe --json    # spawn without shell, wait for window
 app-harness state --json                 # bridge alive? backend? capabilities
 app-harness windows --json               # title, handle, pid, process, dialog
+app-harness close --window "<title>"     # graceful close (WM_CLOSE / AX / X11)
 ```
 
 - `state` exits 4 when no bridge is running; add `--ensure-bridge` to the same
@@ -105,14 +106,13 @@ print(set_value(value="hello", name="Text Editor"))
 PY
 ```
 
-Namespace: `state`, `windows`, `snapshot`, `find`, `locator`, `wait_for`,
-`cell_at`, `invoke`, `set_value`, `get_value`, `wait_for_value`, `click`,
-`double_click`,
-`right_click`, `hover`, `drag`, `select`, `scroll_into_view`, `type_text`,
-`edit_text`, `keys`, `focus`, `scroll`, `scroll_to`, `activate`, `dialogs`,
-`accept_dialog`, `cancel_dialog`, `dismiss_dialogs`, `spreadsheet`,
-`paste_tsv`, `set_clipboard`, `get_clipboard`, `screenshot`, `emit`, `expect`,
-`refresh`.
+Namespace: `state`, `windows`, `launch`, `close`, `snapshot`, `find`,
+`locator`, `wait_for`, `cell_at`, `invoke`, `set_value`, `get_value`,
+`wait_for_value`, `click`, `double_click`, `right_click`, `hover`, `drag`,
+`select`, `scroll_into_view`, `type_text`, `edit_text`, `keys`, `send_keys`,
+`focus`, `scroll`, `scroll_to`, `activate`, `dialogs`, `accept_dialog`,
+`cancel_dialog`, `dismiss_dialogs`, `spreadsheet`, `paste_tsv`,
+`set_clipboard`, `get_clipboard`, `screenshot`, `emit`, `expect`, `refresh`.
 
 - Every action returns an `ActionResult` with `delivered`, `verified`,
   `outcome`, `message`, and `value`.
